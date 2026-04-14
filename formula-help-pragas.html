@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fórmula Help Pragas — Transforme Controle de Pragas em Renda Real</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060a06;
+    --surface: #0d150d;
+    --card: #111a11;
+    --border: rgba(74,187,74,0.13);
+    --green: #3dd65c;
+    --green-dim: #2ab346;
+    --green-glow: rgba(61,214,92,0.18);
+    --green-dark: #1a4a22;
+    --gold: #c8a84b;
+    --gold-dim: rgba(200,168,75,0.15);
+    --text: #e8f0e8;
+    --muted: #7a9a7a;
+    --white: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ─── UTILITY ─── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  .container--narrow { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+  section { position: relative; z-index: 1; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ─── TAG / BADGE ─── */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(61,214,92,0.08);
+    border: 1px solid rgba(61,214,92,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+  .tag::before { content: ''; width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse-dot 2s infinite; }
+
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  /* ─── CTA BUTTON ─── */
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #3dd65c 0%, #2ab346 100%);
+    color: #030803;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 18px 44px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 0 40px rgba(61,214,92,0.35), 0 4px 20px rgba(0,0,0,0.5);
+    animation: btn-pulse 3s ease-in-out infinite;
+  }
+
+  .btn-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 60px rgba(61,214,92,0.5), 0 8px 30px rgba(0,0,0,0.5); }
+  .btn-cta:hover::before { opacity: 1; }
+  .btn-cta:active { transform: translateY(0) scale(0.99); }
+
+  @keyframes btn-pulse {
+    0%,100% { box-shadow: 0 0 40px rgba(61,214,92,0.35), 0 4px 20px rgba(0,0,0,0.5); }
+    50% { box-shadow: 0 0 70px rgba(61,214,92,0.55), 0 4px 20px rgba(0,0,0,0.5); }
+  }
+
+  .btn-cta .arrow { font-size: 20px; transition: transform 0.2s; }
+  .btn-cta:hover .arrow { transform: translateX(4px); }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(6,10,6,0.85);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #3dd65c, #1a8a32);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--green); color: #030803; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(61,214,92,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 50%, rgba(30,120,50,0.06) 0%, transparent 60%),
+      linear-gradient(180deg, #060a06 0%, #06100a 100%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(61,214,92,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61,214,92,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  }
+
+  .hero-content { text-align: center; max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  .hero-eyebrow { margin-bottom: 28px; }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+
+  .hero-title .accent { color: var(--green); }
+  .hero-title .line-2 { display: block; font-size: clamp(36px, 6vw, 64px); color: var(--text); opacity: 0.9; }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 44px;
+    line-height: 1.6;
+  }
+
+  .hero-trust {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 44px;
+  }
+
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .trust-item .icon { color: var(--green); font-size: 16px; }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--green), transparent);
+    animation: scroll-line 2s ease-in-out infinite;
+  }
+
+  @keyframes scroll-line {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-header { text-align: center; margin-bottom: 60px; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1;
+    color: var(--white);
+    margin: 12px 0;
+  }
+
+  .section-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ─── PROBLEM SECTION ─── */
+  .problem { padding: 100px 0; }
+
+  .problem-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(120,0,0,0.04) 50%, transparent 100%);
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+
+  .problem-card {
+    background: rgba(120,0,0,0.08);
+    border: 1px solid rgba(180,60,60,0.18);
+    border-radius: 12px;
+    padding: 32px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .problem-card:hover { transform: translateY(-4px); border-color: rgba(180,60,60,0.35); }
+
+  .problem-icon {
+    width: 48px; height: 48px;
+    background: rgba(180,60,60,0.12);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+
+  .problem-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .problem-card p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+  .problem-bridge {
+    text-align: center;
+    padding: 48px 32px;
+    background: linear-gradient(135deg, rgba(61,214,92,0.05), rgba(61,214,92,0.02));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .problem-bridge p {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .problem-bridge strong { color: var(--green); }
+
+  /* ─── OPPORTUNITY ─── */
+  .opportunity { padding: 100px 0; }
+
+  .opp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+
+  .opp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 36px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .opp-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 120px;
+    background: var(--green-glow);
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .opp-card:hover { transform: translateY(-6px); border-color: rgba(61,214,92,0.3); }
+  .opp-card:hover::before { opacity: 1; }
+
+  .opp-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--green);
+    opacity: 0.25;
+    position: absolute;
+    top: 12px; right: 20px;
+  }
+
+  .opp-icon { font-size: 40px; margin-bottom: 16px; }
+
+  .opp-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .opp-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* ─── MECHANISM ─── */
+  .mechanism { padding: 100px 0; position: relative; }
+
+  .mechanism-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(61,214,92,0.04) 0%, transparent 70%);
+  }
+
+  .mechanism-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    margin-bottom: 80px;
+  }
+
+  @media (max-width: 768px) { .mechanism-intro { grid-template-columns: 1fr; gap: 40px; } }
+
+  .mechanism-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+
+  .mechanism-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 5vw, 64px);
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+
+  .mechanism-heading span { color: var(--green); }
+
+  .mechanism-text { color: var(--muted); font-size: 16px; line-height: 1.8; }
+
+  .mechanism-visual {
+    position: relative;
+    height: 280px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .mechanism-circle {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(61,214,92,0.12), rgba(61,214,92,0.03));
+    border: 1px solid rgba(61,214,92,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    animation: rotate-slow 20s linear infinite;
+  }
+
+  @keyframes rotate-slow { 100% { transform: rotate(360deg); } }
+
+  .mechanism-circle-inner {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    animation: counter-rotate 20s linear infinite;
+  }
+
+  @keyframes counter-rotate { 100% { transform: rotate(-360deg); } }
+
+  .mechanism-circle-inner .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .mechanism-circle-inner .label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mechanism-orbit {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    border: 1px dashed rgba(61,214,92,0.12);
+    animation: rotate-slow 30s linear infinite reverse;
+  }
+
+  .orbit-dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    background: var(--green);
+    border-radius: 50%;
+    top: -5px; left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 12px var(--green);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) { .pillars-grid { grid-template-columns: 1fr; } }
+
+  .pillar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    cursor: default;
+  }
+
+  .pillar-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(61,214,92,0.4);
+    background: rgba(17,26,17,0.9);
+  }
+
+  .pillar-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .pillar-card:hover::after { opacity: 1; }
+
+  .pillar-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: var(--green);
+    opacity: 0.08;
+    position: absolute;
+    top: -10px; right: 16px;
+    line-height: 1;
+  }
+
+  .pillar-icon {
+    width: 52px; height: 52px;
+    background: rgba(61,214,92,0.1);
+    border: 1px solid rgba(61,214,92,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .pillar-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .pillar-card p { color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+  /* ─── PROOF ─── */
+  .proof { padding: 100px 0; }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 768px) { .proof-grid { grid-template-columns: 1fr; } }
+
+  .proof-card {
+    aspect-ratio: 9/16;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  @media (max-width: 768px) {
+    .proof-card { aspect-ratio: 16/9; }
+  }
+
+  .proof-card:hover { border-color: rgba(61,214,92,0.3); }
+
+  .proof-card-icon { font-size: 32px; opacity: 0.4; }
+
+  .proof-card span { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+
+  .proof-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) { .proof-stats { grid-template-columns: 1fr; } }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label { font-size: 14px; color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 600; }
+
+  /* ─── OFFER ─── */
+  .offer { padding: 100px 0; position: relative; }
+
+  .offer-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent, rgba(61,214,92,0.03) 50%, transparent);
+  }
+
+  .offer-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) { .offer-layout { grid-template-columns: 1fr; } }
+
+  .offer-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .offer-box-header {
+    background: linear-gradient(135deg, rgba(61,214,92,0.12), rgba(61,214,92,0.04));
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px;
+  }
+
+  .offer-box-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .offer-box-header p {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--white);
+  }
+
+  .offer-items { padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; }
+
+  .offer-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .offer-item .check {
+    width: 22px; height: 22px; min-width: 22px;
+    background: rgba(61,214,92,0.1);
+    border: 1px solid rgba(61,214,92,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green);
+    font-size: 12px;
+    margin-top: 1px;
+  }
+
+  .bonus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  @media (max-width: 480px) { .bonus-grid { grid-template-columns: 1fr; } }
+
+  .bonus-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .bonus-card:hover { transform: translateY(-4px); border-color: rgba(200,168,75,0.3); }
+
+  .bonus-card.featured {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(200,168,75,0.08), rgba(200,168,75,0.03));
+    border-color: rgba(200,168,75,0.25);
+  }
+
+  .bonus-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .bonus-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .bonus-card p { font-size: 13px; color: var(--muted); }
+
+  .bonus-icon { font-size: 28px; margin-bottom: 12px; }
+
+  /* ─── PRICING ─── */
+  .pricing { padding: 100px 0; }
+
+  .pricing-card {
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid rgba(61,214,92,0.3);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 0 100px rgba(61,214,92,0.08), 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .pricing-header {
+    background: linear-gradient(135deg, rgba(61,214,92,0.1), rgba(61,214,92,0.03));
+    padding: 40px 48px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pricing-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 24px;
+  }
+
+  .pricing-old {
+    font-size: 20px;
+    color: var(--muted);
+    text-decoration: line-through;
+    margin-bottom: 8px;
+  }
+
+  .pricing-main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .pricing-currency {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--green);
+    margin-top: 12px;
+  }
+
+  .pricing-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .pricing-note {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .pricing-body { padding: 40px 48px; text-align: center; }
+
+  .pricing-includes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+    margin-bottom: 36px;
+  }
+
+  .pricing-include-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .pricing-include-item .dot {
+    width: 8px; height: 8px; min-width: 8px;
+    background: var(--green);
+    border-radius: 50%;
+  }
+
+  .pricing-urgency {
+    background: rgba(200,168,75,0.08);
+    border: 1px solid rgba(200,168,75,0.2);
+    border-radius: 8px;
+    padding: 14px 20px;
+    font-size: 14px;
+    color: var(--gold);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  /* ─── GUARANTEE ─── */
+  .guarantee { padding: 80px 0; }
+
+  .guarantee-box {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 60px 48px;
+    position: relative;
+  }
+
+  @media (max-width: 600px) { .guarantee-box { padding: 40px 24px; } }
+
+  .guarantee-badge {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, rgba(61,214,92,0.15), rgba(61,214,92,0.05));
+    border: 2px solid rgba(61,214,92,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px;
+    margin: 0 auto 28px;
+  }
+
+  .guarantee-box h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+
+  .guarantee-box p { color: var(--muted); font-size: 16px; line-height: 1.8; max-width: 500px; margin: 0 auto; }
+
+  /* ─── FINAL CTA ─── */
+  .final-cta {
+    padding: 120px 0;
+    position: relative;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .final-cta-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 80% at 50% 100%, rgba(61,214,92,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 60% at 50% 50%, rgba(61,214,92,0.04) 0%, transparent 60%);
+  }
+
+  .final-cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 80px);
+    line-height: 1;
+    color: var(--white);
+    margin: 16px 0 24px;
+  }
+
+  .final-cta-title span { color: var(--green); }
+
+  .final-cta-sub {
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 44px;
+    line-height: 1.7;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'Syne', sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--green); }
+
+  .footer-links { display: flex; gap: 24px; }
+
+  /* ─── DIVIDERS ─── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* ─── MOBILE RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .hero { padding: 100px 0 80px; }
+    .hero-trust { gap: 16px; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .opp-grid { grid-template-columns: 1fr; }
+    .pillars-grid { grid-template-columns: 1fr; }
+    .proof-stats { grid-template-columns: 1fr; }
+    .pricing-header { padding: 32px 28px 24px; }
+    .pricing-body { padding: 32px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🎯</div>
+    <span>Help Pragas</span>
+  </a>
+  <a href="#pricing" class="nav-cta">Quero Começar</a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow reveal">
+      <span class="tag">Método Comprovado</span>
+    </div>
+
+    <h1 class="hero-title reveal reveal-delay-1">
+      Como Transformar um Serviço Simples em
+      <span class="accent"> Até R$5.000</span>
+      <span class="line-2">Por Mês com Controle de Pragas</span>
+    </h1>
+
+    <p class="hero-sub reveal reveal-delay-2">
+      Um passo a passo completo para você começar, conquistar clientes e gerar renda na sua cidade — mesmo começando do zero e sem experiência na área.
+    </p>
+
+    <div class="reveal reveal-delay-3">
+      <a href="#pricing" class="btn-cta">
+        Quero Começar Agora <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="hero-trust reveal reveal-delay-4">
+      <div class="trust-item"><span class="icon">✓</span> Acesso Imediato</div>
+      <div class="trust-item"><span class="icon">✓</span> 7 Dias de Garantia</div>
+      <div class="trust-item"><span class="icon">✓</span> Suporte Incluso</div>
+      <div class="trust-item"><span class="icon">✓</span> Bônus Exclusivos</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Role para baixo</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── PROBLEM ─── -->
+<section class="problem">
+  <div class="problem-bg"></div>
+  <div class="container">
+    <div class="section-header">
+      <div class="tag reveal" style="background: rgba(180,60,60,0.08); border-color: rgba(180,60,60,0.25); color: #e05555;">Reconhece Essa Situação?</div>
+      <h2 class="section-title reveal" style="margin-top: 16px;">A Realidade de Quem<br>Não Tem Uma Saída</h2>
+      <p class="section-sub reveal">Você não está sozinho. Milhares de pessoas estão presas nesse ciclo — mas poucos sabem que existe uma saída real.</p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card reveal reveal-delay-1">
+        <div class="problem-icon">💸</div>
+        <h3>Renda Insuficiente</h3>
+        <p>O salário no final do mês não fecha. Dívidas acumulam, sonhos ficam para depois, e a sensação é de estar andando em círculos sem sair do lugar.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-2">
+        <div class="problem-icon">🚪</div>
+        <h3>Falta de Oportunidades</h3>
+        <p>Você manda currículo, faz entrevistas, mas as portas parecem fechadas. O mercado exige experiência, mas ninguém dá a chance de adquirir essa experiência.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-3">
+        <div class="problem-icon">⏰</div>
+        <h3>Trabalho Que Não Paga</h3>
+        <p>Horas e mais horas trabalhadas por uma remuneração que não corresponde ao seu esforço. Você troca seu tempo por pouco, sem perspectiva de crescimento.</p>
+      </div>
+    </div>
+
+    <div class="problem-bridge reveal">
+      <p>E se eu te dissesse que existe um mercado <strong>altamente lucrativo, com baixa concorrência qualificada e demanda constante</strong> — que a maioria das pessoas ignora completamente?</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── OPPORTUNITY ─── -->
+<section class="opportunity">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">A Oportunidade</span>
+      <h2 class="section-title reveal">O Mercado Que Nunca Para</h2>
+      <p class="section-sub reveal">Controle de pragas não é tendência — é necessidade. E isso muda tudo.</p>
+    </div>
+
+    <div class="opp-grid">
+      <div class="opp-card reveal reveal-delay-1">
+        <div class="opp-number">01</div>
+        <div class="opp-icon">📈</div>
+        <h3>Alta Demanda</h3>
+        <p>Casas, empresas, restaurantes, condomínios — todo ambiente precisa de controle de pragas. A demanda é constante e não depende de modas ou tendências.</p>
+      </div>
+      <div class="opp-card reveal reveal-delay-2">
+        <div class="opp-number">02</div>
+        <div class="opp-icon">🛡️</div>
+        <h3>Serviço Essencial</h3>
+        <p>Pragas afetam saúde, patrimônio e bem-estar. Clientes não negociam com isso — eles pagam para resolver o problema rápido e de forma eficiente.</p>
+      </div>
+      <div class="opp-card reveal reveal-delay-3">
+        <div class="opp-number">03</div>
+        <div class="opp-icon">🎯</div>
+        <h3>Baixa Concorrência</h3>
+        <p>Poucos profissionais atuam de forma organizada e profissional. Quem aprende o método certo se destaca imediatamente na própria cidade.</p>
+      </div>
+      <div class="opp-card reveal reveal-delay-4">
+        <div class="opp-number">04</div>
+        <div class="opp-icon">💰</div>
+        <h3>Ticket Elevado</h3>
+        <p>Cada atendimento pode render R$300 a R$1.500 ou mais. Com uma carteira de clientes recorrentes, atingir R$5.000/mês é totalmente possível.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── MECHANISM ─── -->
+<section class="mechanism">
+  <div class="mechanism-bg"></div>
+  <div class="container">
+    <div class="mechanism-intro">
+      <div>
+        <div class="mechanism-label reveal">Apresentando</div>
+        <h2 class="mechanism-heading reveal">
+          Fórmula<br><span>Help Pragas</span>
+        </h2>
+        <p class="mechanism-text reveal">
+          Um sistema completo — desenvolvido na prática, por quem opera no mercado — que une técnica profissional, posicionamento de valor e aquisição de clientes em um único método aplicável.
+          <br><br>
+          Não é teoria. É o que realmente funciona no campo.
+        </p>
+      </div>
+      <div class="mechanism-visual reveal">
+        <div class="mechanism-circle">
+          <div class="mechanism-orbit"><div class="orbit-dot"></div></div>
+          <div class="mechanism-circle-inner">
+            <span class="num">3</span>
+            <span class="label">Pilares</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="pillar-card reveal reveal-delay-1">
+        <div class="pillar-num">1</div>
+        <div class="pillar-icon">⚗️</div>
+        <h3>Execução Profissional</h3>
+        <p>Aprenda as técnicas corretas de aplicação, os produtos certos para cada tipo de praga e como criar a barreira química que realmente funciona — e impressiona o cliente.</p>
+      </div>
+      <div class="pillar-card reveal reveal-delay-2">
+        <div class="pillar-num">2</div>
+        <div class="pillar-icon">💎</div>
+        <h3>Posicionamento de Valor</h3>
+        <p>Descubra como precificar seu serviço para ser escolhido não pelo preço mais baixo — mas pela percepção de qualidade e confiança que você transmite.</p>
+      </div>
+      <div class="pillar-card reveal reveal-delay-3">
+        <div class="pillar-num">3</div>
+        <div class="pillar-icon">🚀</div>
+        <h3>Aquisição de Clientes</h3>
+        <p>O método para conseguir seus primeiros 10 clientes, construir uma base recorrente e crescer por indicação — mesmo sem investir em anúncios no início.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── PROOF ─── -->
+<section class="proof">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">Prova Real</span>
+      <h2 class="section-title reveal">Serviço Real.<br>Resultados Reais.</h2>
+      <p class="section-sub reveal">Veja o método sendo aplicado na prática e os resultados que ele gera.</p>
+    </div>
+
+    <div class="proof-grid reveal">
+      <div class="proof-card">
+        <div class="proof-card-icon">▶️</div>
+        <span>Vídeo de Depoimento</span>
+        <p style="font-size:12px;margin-top:4px;">(em breve)</p>
+      </div>
+      <div class="proof-card">
+        <div class="proof-card-icon">▶️</div>
+        <span>Serviço em Campo</span>
+        <p style="font-size:12px;margin-top:4px;">(em breve)</p>
+      </div>
+      <div class="proof-card">
+        <div class="proof-card-icon">▶️</div>
+        <span>Resultado do Cliente</span>
+        <p style="font-size:12px;margin-top:4px;">(em breve)</p>
+      </div>
+    </div>
+
+    <div class="proof-stats">
+      <div class="stat-card reveal reveal-delay-1">
+        <div class="stat-num">R$5K</div>
+        <div class="stat-label">Potencial Mensal</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-2">
+        <div class="stat-num">30</div>
+        <div class="stat-label">Dias Para Começar</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-3">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Experiência Necessária</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── OFFER ─── -->
+<section class="offer" id="offer">
+  <div class="offer-bg"></div>
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">O Que Você Recebe</span>
+      <h2 class="section-title reveal">Tudo Que Você Precisa<br>Para Começar</h2>
+      <p class="section-sub reveal">Nada de conteúdo vago. Um sistema completo, do zero ao primeiro faturamento.</p>
+    </div>
+
+    <div class="offer-layout">
+      <div class="reveal">
+        <div class="offer-box">
+          <div class="offer-box-header">
+            <h3>Treinamento Principal</h3>
+            <p>Fórmula Help Pragas — Módulos Completos</p>
+          </div>
+          <div class="offer-items">
+            <div class="offer-item"><span class="check">✓</span>Módulo 1 — Fundamentos do Controle de Pragas</div>
+            <div class="offer-item"><span class="check">✓</span>Módulo 2 — Equipamentos e Produtos Essenciais</div>
+            <div class="offer-item"><span class="check">✓</span>Módulo 3 — Técnicas de Aplicação Profissional</div>
+            <div class="offer-item"><span class="check">✓</span>Módulo 4 — Precificação e Proposta Comercial</div>
+            <div class="offer-item"><span class="check">✓</span>Módulo 5 — Como Captar os Primeiros Clientes</div>
+            <div class="offer-item"><span class="check">✓</span>Módulo 6 — Recorrência e Fidelização</div>
+            <div class="offer-item"><span class="check">✓</span>Módulo 7 — Formalização e Crescimento do Negócio</div>
+            <div class="offer-item"><span class="check">✓</span>Suporte via comunidade de alunos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div style="margin-bottom: 20px;">
+          <div class="tag" style="margin-bottom: 16px;">Bônus Exclusivos</div>
+        </div>
+        <div class="bonus-grid">
+          <div class="bonus-card featured">
+            <div class="bonus-label">⭐ Bônus Destaque</div>
+            <div class="bonus-icon">🗺️</div>
+            <h4>Plano dos Primeiros 10 Clientes</h4>
+            <p>Um roteiro semana a semana para você sair do zero e fechar seus primeiros contratos em até 30 dias.</p>
+          </div>
+          <div class="bonus-card">
+            <div class="bonus-icon">💬</div>
+            <h4>Scripts de WhatsApp</h4>
+            <p>Mensagens prontas para abordar, negociar e fechar clientes.</p>
+          </div>
+          <div class="bonus-card">
+            <div class="bonus-icon">📋</div>
+            <h4>Modelo de Orçamento</h4>
+            <p>Planilha profissional para montar propostas que impressionam.</p>
+          </div>
+          <div class="bonus-card">
+            <div class="bonus-icon">🏪</div>
+            <h4>Lista de Fornecedores</h4>
+            <p>Os melhores fornecedores de produtos com os melhores preços.</p>
+          </div>
+          <div class="bonus-card">
+            <div class="bonus-icon">📣</div>
+            <h4>Aula de Captação</h4>
+            <p>Como usar o Instagram e indicações para gerar demanda constante.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── PRICING ─── -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">Investimento</span>
+      <h2 class="section-title reveal">Escolha Começar<br>Agora</h2>
+    </div>
+
+    <div class="pricing-card reveal">
+      <div class="pricing-header">
+        <div class="pricing-name">Fórmula Help Pragas — Acesso Completo</div>
+        <div class="pricing-old">De R$297,00</div>
+        <div class="pricing-main">
+          <span class="pricing-currency">R$</span>
+          <span class="pricing-amount">97</span>
+        </div>
+        <div class="pricing-note">Pagamento único · Acesso vitalício</div>
+      </div>
+      <div class="pricing-body">
+        <div class="pricing-includes">
+          <div class="pricing-include-item"><span class="dot"></span>Treinamento completo em vídeo</div>
+          <div class="pricing-include-item"><span class="dot"></span>Plano dos Primeiros 10 Clientes</div>
+          <div class="pricing-include-item"><span class="dot"></span>Scripts de WhatsApp prontos</div>
+          <div class="pricing-include-item"><span class="dot"></span>Modelo de orçamento profissional</div>
+          <div class="pricing-include-item"><span class="dot"></span>Lista de fornecedores exclusiva</div>
+          <div class="pricing-include-item"><span class="dot"></span>Aula de captação de clientes</div>
+          <div class="pricing-include-item"><span class="dot"></span>Comunidade de alunos + suporte</div>
+        </div>
+        <div class="pricing-urgency">⚡ Oferta por tempo limitado — preço pode aumentar a qualquer momento</div>
+        <a href="#" class="btn-cta" style="width: 100%; justify-content: center;">
+          Garantir Acesso Imediato <span class="arrow">→</span>
+        </a>
+        <p style="margin-top: 16px; font-size: 13px; color: var(--muted); text-align: center;">🔒 Pagamento 100% seguro · Garantia de 7 dias</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GUARANTEE ─── -->
+<section class="guarantee">
+  <div class="container--narrow">
+    <div class="guarantee-box reveal">
+      <div class="guarantee-badge">🛡️</div>
+      <h2>Garantia de 7 Dias</h2>
+      <p>
+        Acesse o treinamento completo. Se em 7 dias você não sentir que o conteúdo vale muito mais do que pagou — basta enviar uma mensagem e devolvemos 100% do seu dinheiro, sem burocracia e sem questionamentos.
+        <br><br>
+        O risco é todo nosso.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── FINAL CTA ─── -->
+<section class="final-cta">
+  <div class="final-cta-bg"></div>
+  <div class="container">
+    <span class="tag reveal">Última Chance</span>
+    <h2 class="final-cta-title reveal">
+      Sua Renda Não<br>Vai Mudar<br><span>Por Acidente.</span>
+    </h2>
+    <p class="final-cta-sub reveal">
+      Você precisa tomar uma decisão. E ela começa com um único passo: acessar o método que já transformou a vida de quem aplicou.
+    </p>
+    <div class="reveal reveal-delay-2">
+      <a href="#pricing" class="btn-cta" style="font-size: 18px; padding: 22px 56px;">
+        Quero Transformar Minha Renda <span class="arrow">→</span>
+      </a>
+    </div>
+    <p class="reveal reveal-delay-3" style="margin-top: 24px; font-size: 14px; color: var(--muted);">
+      Acesso imediato · 7 dias de garantia · R$97 pagamento único
+    </p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="nav-logo" style="text-decoration:none;">
+    <div class="nav-logo-icon">🎯</div>
+    <span style="font-family:'Syne',sans-serif; font-weight:800;">Help Pragas</span>
+  </div>
+  <div class="footer-links">
+    <a href="#">Política de Privacidade</a>
+    <a href="#">Termos de Uso</a>
+    <a href="#">Contato</a>
+  </div>
+  <p>© 2025 Fórmula Help Pragas. Todos os direitos reservados.</p>
+  <p style="font-size:11px; max-width: 560px; line-height: 1.6; opacity: 0.6;">
+    Os resultados mencionados nesta página são baseados em experiências reais, porém não são garantidos. Os ganhos dependem de dedicação, esforço e aplicação individual do método.
+  </p>
+</footer>
+
+<script>
+  // ─── SCROLL REVEAL ───
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // ─── SMOOTH ANCHOR SCROLL ───
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // ─── NAV TRANSPARENCY ON SCROLL ───
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.background = 'rgba(6,10,6,0.97)';
+    } else {
+      nav.style.background = 'rgba(6,10,6,0.85)';
+    }
+  });
+</script>
+</body>
+</html>
